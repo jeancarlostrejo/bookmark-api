@@ -22,8 +22,11 @@ Route::middleware(['auth:sanctum'])->group(function () {
 Route::post('/forgot-password', [PasswordResetController::class, 'forgotPassword'])->name('password.reset');
 Route::post('/reset-password', [PasswordResetController::class, 'resetPassword']);
 
-// Bookmarks routes
+// Bookmarks routes for authenticated users only
 Route::prefix('bookmarks')->middleware(['auth:sanctum'])->group(function () {
     Route::get('/', [BookmarkController::class, 'index']);
     Route::post('/', [BookmarkController::class, 'store']);
+    Route::get('/{bookmark}', [BookmarkController::class, 'show']);
+    Route::patch('/{bookmark}', [BookmarkController::class, 'update']);
+    Route::delete('/{bookmark}', [BookmarkController::class, 'destroy']);
 });

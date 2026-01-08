@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookmarkRequest;
+use App\Http\Requests\UpdateBookmarkRequest;
 use App\Http\Resources\BookmarkResource;
 use App\Models\Bookmark;
 use Illuminate\Http\JsonResponse;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class BookmarkController extends Controller
 {
@@ -36,24 +38,34 @@ class BookmarkController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Bookmark $bookmark)
+    public function show(Bookmark $bookmark): JsonResource
     {
-        //
+        Gate::authorize('view', $bookmark);
+
+        return new BookmarkResource($bookmark);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Bookmark $bookmark)
+    public function update(UpdateBookmarkRequest $request, Bookmark $bookmark): JsonResource
     {
-        //
+        Gate::authorize('update', $bookmark);
+
+        $bookmark->update($request->validated());
+
+        return new BookmarkResource($bookmark);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Bookmark $bookmark)
+    public function destroy(Bookmark $bookmark): JsonResponse
     {
-        //
+        Gate::authorize('delete', $bookmark);
+
+        $bookmark->delete();
+
+        return response()->json(null, Response::HTTP_NO_CONTENT);
     }
 }
