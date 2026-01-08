@@ -1,59 +1,325 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Bookmarks API (Laravel + Sanctum)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API para gestionar marcadores (bookmarks) con autenticación basada en tokens usando Laravel Sanctum. Los usuarios pueden registrarse, iniciar sesión, cerrar sesión y resetear su contraseña. Los usuarios autenticados administran únicamente sus propios bookmarks; las Policies de Laravel garantizan que no puedan acceder ni modificar recursos de otros usuarios.
 
-## About Laravel
+## Características Clave
+- Autenticación: tokens personales de Laravel Sanctum (Bearer Token).
+- Autorización: Policies aplicadas a `Bookmark` para acceso solo del dueño.
+- Rutas protegidas: endpoints bajo middleware `auth:sanctum` para proteger rutas.
+- Recursos: CRUD de bookmarks con respuesta en JSON.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requisitos
+- PHP 8.2+ y Composer.
+- Base de datos (MySQL/PostgreSQL/SQLite) configurada en `.env`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Instalación y Puesta en Marcha
+1. Clona o descarga el repositorio.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+	 ```powershell
+	 git clone https://github.com/tu-usuario/bookmarks-api.git
+	 cd bookmarks-api
+	 ```
 
-## Learning Laravel
+2. Instala dependencias PHP.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+	 ```powershell
+	 composer install
+	 ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3. Copia el archivo de entorno y configura tus credenciales.
 
-## Laravel Sponsors
+	 ```powershell
+	 copy .env.example .env
+	 # Edita .env y configura DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+	 ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+4. Genera la APP_KEY.
 
-### Premium Partners
+	 ```powershell
+	 php artisan key:generate
+	 ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+5. Ejecuta las migraciones (incluye la tabla de tokens personales de Sanctum y bookmarks).
 
-## Contributing
+	 ```powershell
+	 php artisan migrate
+	 ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+6. Inicia el servidor de desarrollo.
 
-## Code of Conduct
+	 ```powershell
+	 php artisan serve
+	 # Servirá en http://127.0.0.1:8000
+	 ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-## Security Vulnerabilities
+Las rutas están definidas en [routes/api.php](routes/api.php).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Autenticación con Sanctum (Tokens Personales)
+Esta API usa tokens personales generados por Sanctum. Tras registrarte o iniciar sesión, recibirás un `access_token`. Debes enviarlo en el encabezado `Authorization` como `Bearer <access_token>` para acceder a rutas protegidas.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Obtener el Usuario Autenticado
+- Método: GET
+- URL: `/api/user`
+- Auth: `Bearer <access_token>`
+
+Ejemplo (cURL - PowerShell):
+
+```powershell
+curl -X GET "http://127.0.0.1:8000/api/user" ^
+	-H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+Respuesta (200):
+
+```json
+{
+	"id": 1,
+	"name": "Jean Carlos",
+	"email": "jean@example.com",
+	"created_at": "2026-01-08T14:32:10.000000Z",
+	"updated_at": "2026-01-08T14:32:10.000000Z"
+}
+```
+
+---
+
+## Endpoints de Autenticación
+Implementados en [app/Http/Controllers/AuthController.php](app/Http/Controllers/AuthController.php).
+
+### Registro
+- Método: POST
+- URL: `/api/register`
+- Body (JSON):
+
+```json
+{
+	"name": "Jean",
+	"email": "jean@example.com",
+	"password": "secret123",
+	"password_confirmation": "secret123"
+}
+```
+
+Respuesta (201):
+
+```json
+{
+	"user": {
+		"id": 1,
+		"name": "Jean",
+		"email": "jean@example.com"
+	},
+	"access_token": "TOKEN_GENERADO_POR_SANCTUM",
+	"token_type": "Bearer"
+}
+```
+
+### Login
+- Método: POST
+- URL: `/api/login`
+- Body (JSON):
+
+```json
+{
+	"email": "jean@example.com",
+	"password": "secret123"
+}
+```
+
+Respuesta (200):
+
+```json
+{
+	"user": {
+		"id": 1,
+		"name": "Jean",
+		"email": "jean@example.com"
+	},
+	"access_token": "TOKEN_GENERADO_POR_SANCTUM",
+	"token_type": "Bearer"
+}
+```
+
+Errores:
+- 401: `{ "message": "Invalid credentials" }`
+
+### Logout
+- Método: POST
+- URL: `/api/logout`
+- Auth: `Bearer <access_token>`
+
+```powershell
+curl -X POST "http://127.0.0.1:8000/api/logout" ^
+	-H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+Respuesta (200):
+
+```json
+{ "message": "Successfully logged out" }
+```
+
+### Reset de Contraseña
+
+#### Solicitar reset (enviar email)
+- Método: POST
+- URL: `/api/forgot-password`
+- Body (JSON):
+
+```json
+{ "email": "jean@example.com" }
+```
+
+Respuesta (200):
+
+```json
+{ "message": "Password reset link sent" }
+```
+
+#### Confirmar reset
+- Método: POST
+- URL: `/api/reset-password`
+- Body (JSON):
+
+```json
+{
+	"token": "TOKEN_DE_RESET",
+	"email": "jean@example.com",
+	"password": "newSecret123",
+	"password_confirmation": "newSecret123"
+}
+```
+
+Respuesta (200):
+
+```json
+{ "message": "Password reset successful" }
+```
+
+---
+
+## Endpoints de Bookmarks (Protegidos)
+
+Todos requieren `Authorization: Bearer <access_token>`.
+
+### Listar bookmarks (paginado)
+- Método: GET
+- URL: `/api/bookmarks`
+
+```powershell
+curl -X GET "http://127.0.0.1:8000/api/bookmarks" ^
+	-H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+Respuesta (200) (formato estándar de recursos paginados):
+
+```json
+{
+	"data": [
+		{
+			"id": 10,
+			"title": "Laravel Docs",
+			"url": "https://laravel.com/docs",
+			"description": "Documentación oficial",
+			"created_at": "08-01-26 14:00:00",
+			"updated_at": "08-01-26 14:00:00"
+		}
+	],
+	"links": { /* ... */ },
+	"meta": { /* ... */ }
+}
+```
+
+### Crear bookmark
+- Método: POST
+- URL: `/api/bookmarks`
+- Body (JSON):
+
+```json
+{
+	"title": "Laravel",
+	"url": "https://laravel.com",
+	"description": "Sitio oficial"
+}
+```
+
+Respuesta (201):
+
+```json
+{
+	"id": 11,
+	"title": "Laravel",
+	"url": "https://laravel.com",
+	"description": "Sitio oficial",
+	"created_at": "08-01-26 14:05:00",
+	"updated_at": "08-01-26 14:05:00"
+}
+```
+
+### Ver bookmark
+- Método: GET
+- URL: `/api/bookmarks/{bookmark}`
+
+```powershell
+curl -X GET "http://127.0.0.1:8000/api/bookmarks/11" ^
+	-H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+Respuesta (200):
+
+```json
+{
+	"id": 11,
+	"title": "Laravel",
+	"url": "https://laravel.com",
+	"description": "Sitio oficial",
+	"created_at": "08-01-26 14:05:00",
+	"updated_at": "08-01-26 14:05:00"
+}
+```
+
+### Actualizar bookmark
+- Método: PATCH
+- URL: `/api/bookmarks/{bookmark}`
+- Body (JSON):
+
+```json
+{ "title": "Laravel Framework" }
+```
+
+Respuesta (200):
+
+```json
+{
+	"id": 11,
+	"title": "Laravel Framework",
+	"url": "https://laravel.com",
+	"description": "Sitio oficial",
+	"created_at": "08-01-26 14:05:00",
+	"updated_at": "08-01-26 14:06:00"
+}
+```
+
+### Eliminar bookmark
+- Método: DELETE
+- URL: `/api/bookmarks/{bookmark}`
+
+```powershell
+curl -X DELETE "http://127.0.0.1:8000/api/bookmarks/11" ^
+	-H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+Respuesta (204): cuerpo vacío.
+
+---
+
+## Autorización con Policies
+Las Policies, definidas en [app/Policies/BookmarkPolicy.php](app/Policies/BookmarkPolicy.php), controlan que un usuario solo pueda `view`, `update` y `delete` sus propios bookmarks. El controlador usa `Gate::authorize(...)` antes de las operaciones sensibles.
+
+Si intentas acceder a un bookmark de otro usuario:
+- 403 Forbidden: `{ "message": "This action is unauthorized." }`
+
+---
